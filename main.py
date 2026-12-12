@@ -3,8 +3,10 @@
 
 실행
     python3 main.py
+    python3 main.py 운동기록
 """
 import csv
+import sys
 
 import config
 
@@ -92,9 +94,23 @@ def 분석하고_출력하기(남김, 설정):
         print("전체 평균: 분석할 행이 없습니다")
 
 
+def 내보내기(합계, 경로="결과.csv"):
+    """분류별 합계를 새 CSV 파일로 저장한다."""
+    with open(경로, "w", encoding="utf-8-sig", newline="") as f:
+        쓰기 = csv.writer(f)
+        쓰기.writerow(["분류", "합계"])
+        for 분류, 값 in sorted(합계.items(), key=lambda x: -x[1]):
+            쓰기.writerow([분류, 값])
+
+
 def main():
-    설정 = config.설정()
-    print("=== %s 분석 ===" % 설정["이름"])
+    if len(sys.argv) >= 2:
+        이름 = sys.argv[1]
+    else:
+        이름 = config.사용할_도메인
+    설정 = config.DOMAINS[이름]
+
+    print("=== %s 분석 ===" % 이름)
 
     행들 = 읽기(설정["파일"])
     print("읽은 행 수: %d" % len(행들))
@@ -106,6 +122,11 @@ def main():
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
     분석하고_출력하기(남김, 설정)
+
+    묶음 = 묶기(남김)
+    합계 = {k: v[0] for k, v in 묶음.items()}
+    내보내기(합계, "결과.csv")
+    print("\n분류별 합계를 결과.csv 로 저장했습니다.")
 
 
 if __name__ == "__main__":
